@@ -338,30 +338,106 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  /* ---------------- Local MP3 Import ---------------- */
-  const triggerImport = () => fileInput?.click();
-  document.getElementById("importAudioBtn")?.addEventListener("click", triggerImport);
-  document.getElementById("addFilesIconBtn")?.addEventListener("click", triggerImport);
+ /* ---------------- Local Audio + Cover Import Modal ---------------- */
+const importModalBackdrop = document.getElementById("importModalBackdrop");
+const closeImportModalBtn = document.getElementById("closeImportModalBtn");
+const cancelImportBtn = document.getElementById("cancelImportBtn");
+const chooseAudioBtn = document.getElementById("chooseAudioBtn");
+const chosenAudioLabel = document.getElementById("chosenAudioLabel");
+const importCoverPreviewBox = document.getElementById("importCoverPreviewBox");
+const importCoverPreview = document.getElementById("importCoverPreview");
+const importCoverInput = document.getElementById("importCoverInput");
+const importTitleInput = document.getElementById("importTitleInput");
+const importArtistInput = document.getElementById("importArtistInput");
+const confirmImportBtn = document.getElementById("confirmImportBtn");
 
-  fileInput?.addEventListener("change", (e) => {
-    const files = Array.from(e.target.files || []);
-    if (!files.length) return;
-    files.forEach((file) => {
-      const cleanName = file.name.replace(/\.[^/.]+$/, "");
-      songs.push({
-        title: cleanName,
-        artist: "Local Audio",
-        cover: defaultCover,
-        src: URL.createObjectURL(file),
-        duration: "--:--",
-      });
-    });
-    renderTrackList(searchInput?.value || "");
-    loadSong(songs.length - files.length);
-    playSong();
-    showToast(`Imported ${files.length} audio file(s)`);
-    fileInput.value = "";
+let pendingAudioFile = null;
+let pendingCoverUrl = null;
+
+function resetImportModal() {
+  pendingAudioFile = null;
+  if (pendingCoverUrl) {
+    URL.revokeObjectURL(pendingCoverUrl);
+    pendingCoverUrl = null;
+  }
+  if (fileInput) fileInput.value = "";
+  if (importCoverInput) importCoverInput.value = "";
+  if (chosenAudioLabel) chosenAudioLabel.textContent = "Choose Audio File (MP3, WAV...)";
+  if (importCoverPreview) importCoverPreview.src = defaultCover;
+  if (importTitleInput) importTitleInput.value = "";
+  if (importArtistInput) importArtistInput.value = "";
+}
+
+function openImportModal() {
+  closeDrawers();
+  importModalBackdrop?.classList.add("is-open");
+  importModalBackdrop?.setAttribute("aria-hidden", "false");
+}
+
+function closeImportModal() {
+  importModalBackdrop?.classList.remove("is-open");
+  importModalBackdrop?.setAttribute("aria-hidden", "true");
+  resetImportModal();
+}
+
+document.getElementById("importAudioBtn")?.addEventListener("click", openImportModal);
+document.getElementById("addFilesIconBtn")?.addEventListener("click", openImportModal);
+closeImportModalBtn?.addEventListener("click", closeImportModal);
+cancelImportBtn?.addEventListener("click", closeImportModal);
+importModalBackdrop?.addEventListener("click", (e) => {
+  if (e.target === importModalBackdrop) closeImportModal();
+});
+
+chooseAudioBtn?.addEventListener("click", () => fileInput?.click());
+importCoverPreviewBox?.addEventListener("click", () => importCoverInput?.click());
+
+fileInput?.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  pendingAudioFile = file;
+  if (chosenAudioLabel) chosenAudioLabel.textContent = file.name;
+  if (importTitleInput && !importTitleInput.value.trim()) {
+    importTitleInput.value = file.name.replace(/\.[^/.]+$/, "");
+  }
+});
+
+importCoverInput?.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  if (pendingCoverUrl) URL.revokeObjectURL(pendingCoverUrl);
+  pendingCoverUrl = URL.createObjectURL(file);
+  if (importCoverPreview) importCoverPreview.src = pendingCoverUrl;
+});
+
+confirmImportBtn?.addEventListener("click", () => {
+  if (!pendingAudioFile) {
+    showToast("Please choose an audio file first");
+    return;
+  }
+
+  const title =
+    importTitleInput?.value.trim() ||
+    pendingAudioFile.name.replace(/\.[^/.]+$/, "");
+  const artist = importArtistInput?.value.trim() || "Local Audio";
+  const coverUrl = pendingCoverUrl || defaultCover;
+
+  // Prevent resetImportModal from revoking the cover now in use by the song
+  pendingCoverUrl = null;
+
+  songs.push({
+    title,
+    artist,
+    cover: coverUrl,
+    src: URL.createObjectURL(pendingAudioFile),
+    duration: "--:--",
   });
+
+  renderTrackList(searchInput?.value || "");
+  loadSong(songs.length - 1);
+  playSong();
+  showToast(`Added "${title}"`);
+  closeImportModal();
+});
 
   /* ---------------- Events ---------------- */
   playPauseBtn?.addEventListener("click", togglePlay);
