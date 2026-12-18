@@ -453,6 +453,59 @@
     <!-- Local File Importer -->
     <input type="file" id="fileInput" multiple accept="audio/*" hidden />
 
+    <!-- Import Audio + Cover Modal -->
+<div class="import-modal-backdrop" id="importModalBackdrop" aria-hidden="true">
+  <div class="import-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="import-modal-header">
+      <h3 id="importModalTitle">Import Track</h3>
+      <button type="button" class="icon-btn icon-btn--sm" id="closeImportModalBtn" aria-label="Close import modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="import-modal-body">
+      <!-- Cover preview + picker -->
+      <div class="import-cover-picker" id="importCoverPreviewBox" role="button" tabindex="0" aria-label="Choose cover image">
+        <img
+          id="importCoverPreview"
+          src="https://filmfare.wwmindia.com/content/2021/jun/new-bollywood-songs-humraah-91623939760.jpg"
+          alt="Track cover preview"
+        />
+        <span class="import-cover-overlay">
+          <i class="fa-solid fa-image"></i>
+          <span>Add Cover</span>
+        </span>
+      </div>
+      <input type="file" id="importCoverInput" accept="image/*" hidden />
+
+      <!-- Audio file picker + metadata -->
+      <div class="import-fields">
+        <button type="button" class="btn-ghost import-file-btn" id="chooseAudioBtn">
+          <i class="fa-solid fa-music"></i>
+          <span id="chosenAudioLabel">Choose Audio File (MP3, WAV...)</span>
+        </button>
+
+        <label class="import-label">
+          <span>Title</span>
+          <input type="text" id="importTitleInput" placeholder="Song title" />
+        </label>
+
+        <label class="import-label">
+          <span>Artist</span>
+          <input type="text" id="importArtistInput" placeholder="Artist name (optional)" />
+        </label>
+      </div>
+    </div>
+
+    <div class="import-modal-footer">
+      <button type="button" class="btn-ghost" id="cancelImportBtn">Cancel</button>
+      <button type="button" class="btn-primary" id="confirmImportBtn">
+        <i class="fa-solid fa-plus"></i>
+        <span>Add Track</span>
+      </button>
+    </div>
+  </div>
+</div>
     <!-- Toast Notification -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
